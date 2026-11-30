@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block meta_description %}Staff management area for St. Anthony's Health Centre Abossi.{% endblock %}
+
 {% block content %}
 {% include 'includes/site_header.html' %}
 

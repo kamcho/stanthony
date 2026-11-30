@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'home',
 ]
 
@@ -82,6 +83,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.site_maps',
+                'config.context_processors.seo',
             ],
         },
     },
@@ -171,6 +173,26 @@ DEFAULT_FROM_EMAIL = os.getenv(
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 CONTACT_NOTIFY_EMAIL = os.getenv('CONTACT_NOTIFY_EMAIL', 'info@stanthonyhcabossi.org')
+
+# --- SEO ---
+SITE_NAME = os.getenv('SITE_NAME', "St. Anthony's Health Centre Abossi")
+SITE_CANONICAL_HOST = os.getenv(
+    'SITE_CANONICAL_HOST',
+    'https://www.stanthonyhcabossi.org',
+).rstrip('/')
+SEO_DEFAULT_DESCRIPTION = os.getenv(
+    'SEO_DEFAULT_DESCRIPTION',
+    (
+        "Faith-based 24/7 healthcare in Abossi, Trans Mara East, Narok County. "
+        "Out-patient, maternity, laboratory, X-ray, ultrasound and HIV services. "
+        "Call 0739 983 657."
+    ),
+)
+SEO_OG_IMAGE = os.getenv('SEO_OG_IMAGE', 'img/logo.png')
+SEO_LOCALE = os.getenv('SEO_LOCALE', 'en_KE')
+SEO_PHONE_E164 = os.getenv('SEO_PHONE_E164', '+254739983657')
+SEO_EMAIL = os.getenv('SEO_EMAIL', 'info@stanthonyhcabossi.org')
+GOOGLE_SITE_VERIFICATION = os.getenv('GOOGLE_SITE_VERIFICATION', '')
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

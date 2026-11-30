@@ -5,10 +5,11 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     AppointmentRequestForm,
@@ -19,8 +20,21 @@ from .forms import (
     SERVICE_CHOICES,
 )
 from .models import Career, GalleryImage, ManagedFile
+from .seo import (
+    breadcrumb_json_ld,
+    clinic_json_ld,
+    dumps_json_ld,
+    job_posting_json_ld,
+    robots_txt_body,
+    webpage_json_ld,
+)
 
 logger = logging.getLogger(__name__)
+
+
+@require_GET
+def robots_txt(request):
+    return HttpResponse(robots_txt_body(), content_type='text/plain; charset=utf-8')
 
 
 def index(request):
@@ -28,6 +42,7 @@ def index(request):
     return render(request, 'home/index.html', {
         'featured_gallery': featured_gallery,
         'appointment_form': AppointmentRequestForm(),
+        'seo_json_ld': dumps_json_ld(clinic_json_ld()),
     })
 
 
@@ -79,31 +94,91 @@ def book_appointment(request):
 
 def about(request):
     gallery_preview = GalleryImage.objects.filter(is_active=True)[:4]
+    title = "About Us — St. Anthony's Health Centre Abossi"
+    description = (
+        "Since 1983, St. Anthony's Health Centre Abossi — managed by the Little Sisters "
+        "of St. Joseph — has provided faith-based care in Trans Mara East, Narok County."
+    )
     return render(request, 'home/about.html', {
         'gallery_preview': gallery_preview,
+        'seo_description': description,
+        'seo_json_ld': dumps_json_ld(
+            webpage_json_ld(name=title, description=description, path='/about/'),
+            breadcrumb_json_ld([
+                ('Home', '/'),
+                ('About Us', '/about/'),
+            ]),
+        ),
     })
 
 
 def gallery(request):
     images = GalleryImage.objects.filter(is_active=True)
     categories = GalleryImage.Category.choices
+    title = "Gallery — St. Anthony's Health Centre Abossi"
+    description = (
+        "See facilities, staff and community life at St. Anthony's Health Centre Abossi "
+        "in Trans Mara East, Narok County."
+    )
     return render(request, 'home/gallery.html', {
         'images': images,
         'categories': categories,
+        'seo_description': description,
+        'seo_json_ld': dumps_json_ld(
+            webpage_json_ld(name=title, description=description, path='/gallery/'),
+            breadcrumb_json_ld([
+                ('Home', '/'),
+                ('Gallery', '/gallery/'),
+            ]),
+        ),
     })
 
 
 def careers(request):
     open_positions = Career.objects.filter(is_active=True)
+    title = "Careers — St. Anthony's Health Centre Abossi"
+    description = (
+        "Join the team at St. Anthony's Health Centre Abossi. Open roles in nursing, "
+        "medical, laboratory and support services in Trans Mara East, Narok County."
+    )
     return render(request, 'home/careers.html', {
         'open_positions': open_positions,
+        'seo_description': description,
+        'seo_json_ld': dumps_json_ld(
+            webpage_json_ld(name=title, description=description, path='/careers/'),
+            breadcrumb_json_ld([
+                ('Home', '/'),
+                ('Careers', '/careers/'),
+            ]),
+        ),
     })
 
 
 def career_detail(request, slug):
     career = get_object_or_404(Career, slug=slug, is_active=True)
+    title = f"{career.title} — Careers — St. Anthony's Health Centre Abossi"
+    description = (
+        f"{career.title} at St. Anthony's Health Centre Abossi. "
+        f"{career.summary[:140].rstrip()}…"
+        if len(career.summary) > 140
+        else f"{career.title} at St. Anthony's Health Centre Abossi. {career.summary}"
+    )
     return render(request, 'home/career_detail.html', {
         'career': career,
+        'seo_description': description,
+        'seo_json_ld': dumps_json_ld(
+            webpage_json_ld(
+                name=title,
+                description=description,
+                path=career.get_absolute_url(),
+            ),
+            breadcrumb_json_ld([
+                ('Home', '/'),
+                ('Careers', '/careers/'),
+                (career.title, career.get_absolute_url()),
+            ]),
+            job_posting_json_ld(career),
+        ),
     })
 
 
