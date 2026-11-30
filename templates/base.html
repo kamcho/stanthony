@@ -35,9 +35,19 @@
         }
       })();
     </script>
-    <link rel="preload" href="{% static 'css/site.css' %}" as="style">
     <link rel="preload" href="{% static 'fonts/plus-jakarta-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="preload" href="{% static 'img/logo-212.webp' %}" as="image" type="image/webp">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" media="print" onload="this.onload=null;this.media='all'">
+    <noscript><link rel="stylesheet" href="{% static 'css/site.css' %}"></noscript>
+    <style>
+      /* Critical first-paint shell — avoids FOUC while full CSS loads */
+      html{background:#f0fdfa;color:#0f172a}
+      body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+      .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);border-bottom:1px solid #e2e8f0}
+      .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4rem;padding:0 1.25rem;max-width:1120px;margin:0 auto}
+      .brand-logo{display:block;height:2.75rem;width:auto;max-width:min(220px,52vw)}
+      .hero-rotator{min-height:70vh;background:#0f766e}
+    </style>
     {% block extra_css %}{% endblock %}
     {% block head_preload %}{% endblock %}
     {% block json_ld %}

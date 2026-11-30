@@ -2,13 +2,7 @@
 <header class="site-header" id="siteHeader">
     <nav class="nav container" aria-label="Main navigation">
         <a href="{% url 'index' %}" class="nav-brand">
-            <img
-                class="brand-logo"
-                src="{% static 'img/logo.png' %}"
-                alt="Saint Anthony's Health Centre Abossi"
-                width="399"
-                height="139"
-            >
+            {% include 'includes/brand_logo.html' with fetchpriority='high' %}
         </a>
 
         <div class="nav-panel" id="navPanel">

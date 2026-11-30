@@ -4,13 +4,7 @@
     <div class="container footer-inner">
         <div class="footer-brand">
             <a href="{% url 'index' %}" class="nav-brand footer-nav-brand">
-                <img
-                    class="brand-logo brand-logo--footer"
-                    src="{% static 'img/logo.png' %}"
-                    alt="Saint Anthony's Health Centre Abossi"
-                    width="399"
-                    height="139"
-                >
+                {% include 'includes/brand_logo.html' with footer=True %}
             </a>
             <p class="footer-tagline">
                 Faith-based healthcare transforming lives in Abossi, Trans Mara East, Narok County.

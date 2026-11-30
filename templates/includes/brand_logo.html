@@ -1,0 +1,20 @@
+{% load static %}
+{# Optimized logo: WebP + sized srcset. Pass footer=True for footer mark. #}
+<picture>
+    <source
+        type="image/webp"
+        srcset="{% static 'img/logo-106.webp' %} 107w, {% static 'img/logo-212.webp' %} 214w, {% static 'img/logo-280.webp' %} 282w"
+        sizes="{% if footer %}(max-width: 480px) 140px, 180px{% else %}(max-width: 480px) 106px, 160px{% endif %}"
+    >
+    <img
+        class="brand-logo{% if footer %} brand-logo--footer{% endif %}"
+        src="{% static 'img/logo-212.png' %}"
+        srcset="{% static 'img/logo-106.png' %} 107w, {% static 'img/logo-212.png' %} 214w, {% static 'img/logo-280.png' %} 282w"
+        sizes="{% if footer %}(max-width: 480px) 140px, 180px{% else %}(max-width: 480px) 106px, 160px{% endif %}"
+        width="214"
+        height="76"
+        alt="Saint Anthony's Health Centre Abossi"
+        decoding="async"
+        {% if fetchpriority %}fetchpriority="{{ fetchpriority }}"{% endif %}
+    >
+</picture>
