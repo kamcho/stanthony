@@ -1,4 +1,5 @@
 """Concatenate CSS/JS for fewer HTTP/1.1 round-trips on the VPS."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,13 +41,24 @@ FONT_CSS = """
 """
 
 
-def concat(paths, out, header=''):
+def minify_css(css: str) -> str:
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    css = re.sub(r'\s+', ' ', css)
+    css = re.sub(r'\s*([{}:;,>~+])\s*', r'\1', css)
+    css = re.sub(r';;}', '}', css)
+    return css.strip()
+
+
+def concat(paths, out, header='', minify=False):
     parts = [header.rstrip() + '\n\n'] if header else []
     for path in paths:
         parts.append(f'/* === {path.name} === */\n')
         parts.append(path.read_text(encoding='utf-8'))
         parts.append('\n')
-    out.write_text(''.join(parts), encoding='utf-8')
+    text = ''.join(parts)
+    if minify:
+        text = minify_css(text)
+    out.write_text(text, encoding='utf-8')
     print(f'Wrote {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)')
 
 
@@ -59,6 +71,7 @@ def main():
         ],
         STATIC / 'css' / 'site.css',
         header=FONT_CSS,
+        minify=True,
     )
     concat(
         [
