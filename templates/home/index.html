@@ -11,14 +11,7 @@
 {% block content %}
 {% include 'includes/site_header.html' %}
 
-<div class="hero-rotator" id="heroRotator" data-interval="5000" data-initial-delay="8000" aria-label="Featured highlights">
-    <div class="hero-slide is-active" data-hero="3" aria-hidden="false">
-        {% include 'includes/hero_v3.html' %}
-    </div>
-    <div class="hero-slide" data-hero="1" aria-hidden="true">
-        {% include 'includes/hero_v1.html' %}
-    </div>
-</div>
+{% include 'includes/hero_v3.html' %}
 
 <section class="section services" id="services">
     <div class="container">
