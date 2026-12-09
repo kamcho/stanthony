@@ -1,7 +1,23 @@
+from pathlib import Path
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
 from .models import Career, GalleryImage, ManagedFile
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.ImageField):
+    def clean(self, data, initial=None):
+        single_clean = super().clean
+        if isinstance(data, (list, tuple)):
+            if not data and self.required:
+                raise forms.ValidationError(self.error_messages['required'], code='required')
+            return [single_clean(item, initial) for item in data]
+        return single_clean(data, initial)
 
 
 SERVICE_CHOICES = [
@@ -78,6 +94,64 @@ class GalleryImageForm(forms.ModelForm):
                 'min': 0,
             }),
         }
+
+
+class GalleryMultiUploadForm(forms.Form):
+    images = MultipleImageField(
+        widget=MultipleFileInput(attrs={
+            'class': 'field-control field-control--file',
+            'accept': 'image/*',
+            'multiple': True,
+        }),
+        help_text='Select one or more images (JPG, PNG, WebP, etc.).',
+    )
+    caption = forms.CharField(
+        max_length=300,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'field-control',
+            'placeholder': 'Optional caption applied to all',
+        }),
+    )
+    category = forms.ChoiceField(
+        choices=GalleryImage.Category.choices,
+        initial=GalleryImage.Category.FACILITY,
+        widget=forms.Select(attrs={'class': 'field-control'}),
+    )
+    is_featured = forms.BooleanField(
+        required=False,
+        initial=False,
+        help_text='Show on the landing page gallery preview.',
+        widget=forms.CheckboxInput(attrs={'class': 'field-check'}),
+    )
+    is_active = forms.BooleanField(
+        required=False,
+        initial=True,
+        widget=forms.CheckboxInput(attrs={'class': 'field-check'}),
+    )
+    sort_order = forms.IntegerField(
+        min_value=0,
+        initial=0,
+        help_text='Starting sort order; each next image increments by 1.',
+        widget=forms.NumberInput(attrs={
+            'class': 'field-control',
+            'min': 0,
+        }),
+    )
+
+    def clean_images(self):
+        files = self.cleaned_data.get('images') or []
+        if not isinstance(files, list):
+            files = [files]
+        files = [f for f in files if f]
+        if not files:
+            raise forms.ValidationError('Please choose at least one image.')
+        return files
+
+    @staticmethod
+    def title_from_filename(uploaded_file):
+        stem = Path(uploaded_file.name).stem.replace('_', ' ').replace('-', ' ').strip()
+        return (stem[:200] or 'Gallery image')
 
 
 class ManagedFileForm(forms.ModelForm):

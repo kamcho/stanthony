@@ -15,6 +15,7 @@ from .forms import (
     AppointmentRequestForm,
     CareerForm,
     GalleryImageForm,
+    GalleryMultiUploadForm,
     LoginForm,
     ManagedFileForm,
     SERVICE_CHOICES,
@@ -235,15 +236,31 @@ def manage_gallery_list(request):
 
 @login_required
 def manage_gallery_upload(request):
-    form = GalleryImageForm(request.POST or None, request.FILES or None)
+    form = GalleryMultiUploadForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, 'Gallery image uploaded.')
+        files = form.cleaned_data['images']
+        base_order = form.cleaned_data['sort_order']
+        for index, uploaded in enumerate(files):
+            GalleryImage.objects.create(
+                title=GalleryMultiUploadForm.title_from_filename(uploaded),
+                caption=form.cleaned_data.get('caption') or '',
+                image=uploaded,
+                category=form.cleaned_data['category'],
+                is_featured=form.cleaned_data['is_featured'],
+                is_active=form.cleaned_data['is_active'],
+                sort_order=base_order + index,
+            )
+        count = len(files)
+        messages.success(
+            request,
+            f'{count} gallery image{"s" if count != 1 else ""} uploaded.',
+        )
         return redirect('manage_gallery_list')
     return render(request, 'manage/gallery_form.html', {
         'form': form,
-        'page_title': 'Upload gallery image',
-        'submit_label': 'Upload image',
+        'page_title': 'Upload gallery images',
+        'submit_label': 'Upload images',
+        'allow_multiple': True,
     })
 
 

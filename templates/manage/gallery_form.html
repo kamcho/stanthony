@@ -6,7 +6,13 @@
 <header class="manage-header">
     <div>
         <h1 class="manage-title">{{ page_title }}</h1>
-        <p class="manage-subtitle">Add or update an image for the public gallery.</p>
+        <p class="manage-subtitle">
+            {% if allow_multiple %}
+            Select multiple images at once. Titles are taken from each file name; you can edit them later.
+            {% else %}
+            Add or update an image for the public gallery.
+            {% endif %}
+        </p>
     </div>
     <a href="{% url 'manage_gallery_list' %}" class="btn btn-secondary">Back to list</a>
 </header>
