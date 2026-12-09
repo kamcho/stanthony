@@ -1,7 +1,18 @@
+from io import BytesIO
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from PIL import Image
 
-from home.models import Career
+from home.models import Career, GalleryImage
+
+
+def _jpeg(name='photo.jpg'):
+    buf = BytesIO()
+    Image.new('RGB', (32, 32), color=(20, 140, 100)).save(buf, format='JPEG')
+    return SimpleUploadedFile(name, buf.getvalue(), content_type='image/jpeg')
 
 
 class SeoPackageTests(TestCase):
@@ -53,3 +64,37 @@ class SeoPackageTests(TestCase):
         response = self.client.get(reverse('login'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'noindex, nofollow')
+
+
+class GalleryMultiUploadTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(
+            username='gallery_staff',
+            password='test-pass-123',
+        )
+        self.client.login(username='gallery_staff', password='test-pass-123')
+
+    def test_upload_page_allows_multiple(self):
+        response = self.client.get(reverse('manage_gallery_upload'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'multiple', html=False)
+        self.assertContains(response, 'name="images"', html=False)
+
+    def test_upload_multiple_images(self):
+        response = self.client.post(
+            reverse('manage_gallery_upload'),
+            {
+                'caption': 'Batch upload',
+                'category': GalleryImage.Category.FACILITY,
+                'is_active': 'on',
+                'sort_order': '10',
+                'images': [_jpeg('ward-north.jpg'), _jpeg('pharmacy-desk.jpg')],
+            },
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(GalleryImage.objects.count(), 2)
+        titles = set(GalleryImage.objects.values_list('title', flat=True))
+        self.assertEqual(titles, {'ward north', 'pharmacy desk'})
+        orders = list(GalleryImage.objects.order_by('sort_order').values_list('sort_order', flat=True))
+        self.assertEqual(orders, [10, 11])
