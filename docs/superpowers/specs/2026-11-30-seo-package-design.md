@@ -45,7 +45,7 @@ Canonical host: **`https://www.stanthonyhcabossi.org`**. All canonical, OG `url`
 | URL | Focus |
 |---|---|
 | `/` | Health centre Abossi / Narok; services + book appointment |
-| `/about/` | Since 1983, Little Sisters, community care |
+| `/about/` | Since 1987, Little Sisters, community care |
 | `/gallery/` | Facilities & community life |
 | `/careers/` | Jobs at the health centre |
 | `/careers/<slug>/` | Job title + Abossi / Narok location |

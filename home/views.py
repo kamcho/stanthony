@@ -97,7 +97,7 @@ def about(request):
     gallery_preview = GalleryImage.objects.filter(is_active=True)[:4]
     title = "About Us — St. Anthony's Health Centre Abossi"
     description = (
-        "Since 1983, St. Anthony's Health Centre Abossi — managed by the Little Sisters "
+        "Since 1987, St. Anthony's Health Centre Abossi — managed by the Little Sisters "
         "of St. Joseph — has provided faith-based care in Trans Mara East, Narok County."
     )
     return render(request, 'home/about.html', {
