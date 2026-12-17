@@ -31,7 +31,7 @@ SERVICE_CHOICES = [
     ('pmtct', 'PMTCT'),
     ('hts', 'PITC / HTS'),
     ('referral', 'Referral'),
-    ('morgue', 'Morgue Services'),
+    ('morgue', 'Mortuary Services'),
 ]
 
 

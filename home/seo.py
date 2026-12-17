@@ -17,7 +17,7 @@ CLINIC_SERVICES = [
     'Laboratory',
     'X-ray & Ultra-sound',
     'CCC / PMTCT / HTS',
-    'Referral Services',
+    'Referral & Mortuary',
 ]
 
 
