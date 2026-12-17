@@ -45,6 +45,7 @@ class AppointmentRequestForm(forms.Form):
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
+        max_length=150,
         widget=forms.TextInput(attrs={
             'class': 'field-control',
             'placeholder': 'Username',
